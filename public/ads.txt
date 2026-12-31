@@ -1,0 +1,1 @@
+# Add verified publisher ID before enabling AdSense.
