@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { track } from "../lib/analytics";
-export default function AnalyticsScripts() {
+export default function AnalyticsScripts({
+  measurementId,
+}: {
+  measurementId: string;
+}) {
   const [choice, set] = useState("pending");
   useEffect(() => {
     set(localStorage.consent || "");
@@ -25,22 +29,21 @@ export default function AnalyticsScripts() {
       s.async = true;
       document.head.append(s);
     }
-    let g = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
-      c = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
-    if (g) {
+    const c = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
+    if (measurementId) {
       window.dataLayer ??= [];
       window.gtag = function () {
         window.dataLayer.push(arguments);
       };
       window.gtag("js", new Date());
-      window.gtag("config", g, {
+      window.gtag("config", measurementId, {
         page_location: location.origin + location.pathname,
       });
-      load("https://www.googletagmanager.com/gtag/js?id=" + g);
+      load("https://www.googletagmanager.com/gtag/js?id=" + measurementId);
     }
     if (c) load("https://www.clarity.ms/tag/" + c);
     window.dispatchEvent(new Event("accepted"));
-  }, [choice]);
+  }, [choice, measurementId]);
   return choice ? (
     <button
       onClick={() => {
