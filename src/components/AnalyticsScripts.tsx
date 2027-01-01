@@ -2,8 +2,10 @@
 import { useEffect, useState } from "react";
 import { track } from "../lib/analytics";
 export default function AnalyticsScripts({
+  clarityProjectId,
   measurementId,
 }: {
+  clarityProjectId: string;
   measurementId: string;
 }) {
   const [choice, set] = useState("pending");
@@ -29,7 +31,6 @@ export default function AnalyticsScripts({
       s.async = true;
       document.head.append(s);
     }
-    const c = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
     if (measurementId) {
       window.dataLayer ??= [];
       window.gtag = function () {
@@ -41,9 +42,15 @@ export default function AnalyticsScripts({
       });
       load("https://www.googletagmanager.com/gtag/js?id=" + measurementId);
     }
-    if (c) load("https://www.clarity.ms/tag/" + c);
+    if (clarityProjectId) {
+      try {
+        load("https://www.clarity.ms/tag/" + clarityProjectId);
+      } catch {
+        // A privacy extension can block script insertion. Keep consent handling active.
+      }
+    }
     window.dispatchEvent(new Event("accepted"));
-  }, [choice, measurementId]);
+  }, [choice, measurementId, clarityProjectId]);
   return choice ? (
     <button
       onClick={() => {

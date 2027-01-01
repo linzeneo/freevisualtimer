@@ -29,6 +29,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </a>
           ))}
           <AnalyticsScripts
+            clarityProjectId={
+              process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ||
+              (process.env.NODE_ENV === "production" ? "1020c638lwi" : "")
+            }
             measurementId={
               process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
               (process.env.NODE_ENV === "production" ? "G-1JYY747FL5" : "")
